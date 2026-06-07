@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travel Chatbot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .chat-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background-color: #fff;
+    }
+
+    .message {
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      max-width: 70%;
+      word-wrap: break-word;
+    }
+
+    .user {
+      background-color: #d1e7dd;
+      align-self: flex-end;
+      margin-left: auto;
+    }
+
+    .bot {
+      background-color: #f8d7da;
+      align-self: flex-start;
+      margin-right: auto;
+    }
+
+    .input-container {
+      display: flex;
+      padding: 10px;
+      background-color: #ddd;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background-color: #0d6efd;
+      color: white;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0b5ed7;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container" id="chatContainer"></div>
+
+  <div class="input-container">
+    <input type="text" id="userInput" placeholder="Ask me about your trip...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    let sessionId = localStorage.getItem('session_id') || crypto.randomUUID();
+    localStorage.setItem('session_id', sessionId);
+
+    const chatContainer = document.getElementById('chatContainer');
+
+    function addMessage(text, sender) {
+      const messageDiv = document.createElement('div');
+      messageDiv.classList.add('message', sender);
+      messageDiv.innerText = text;
+      chatContainer.appendChild(messageDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const inputField = document.getElementById('userInput');
+      const message = inputField.value.trim();
+      if (!message) return;
+
+      addMessage(message, 'user');
+      inputField.value = '';
+
+      try {
+        const response = await fetch('http://localhost:5000/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: message, session_id: sessionId })
+        });
+
+        const data = await response.json();
+        if (data.response) {
+          addMessage(data.response, 'bot');
+        } else {
+          addMessage("Oops! No response from the bot.", 'bot');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        addMessage("Error connecting to the chatbot server.", 'bot');
+      }
+    }
+  </script>
+
+</body>
+</html>

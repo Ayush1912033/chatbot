@@ -1,0 +1,14 @@
+.env
+*.env
+*firebase-adminsdk*.json
+pyvenv.cfg
+Lib/
+Include/
+Scripts/
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+dist/
+build/
